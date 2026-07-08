@@ -62,20 +62,23 @@ function handleClock(){
 
 
 function applyChanges(){
-    timer = inp_min.value
-    min_remain = timer
-    secs_remain = 0
-    updateTimer();
-    updateMessageNColor(0);
-    switchControls();
+    timer = parseInt(inp_min.value, 10)
+    if (isNaN(timer) || timer <= 0){
+        alert("Value can't be lower than 0!")
+    }else{
+        min_remain = timer
+        secs_remain = 0
+        updateTimer();
+        updateMessageNColor(0);
+        switchControls();
+        hasCustomTimer = true;
+        resetAlreadyUsed = false;
+    }
+    btn_reset.removeAttribute("disabled");
 }
 
 function reset(){
     btn_control.textContent = "Start";
-    if (span_msg.textContent === "Waiting for Start."){
-        timer = 30;
-        btn_reset.setAttribute("disabled", true);
-    }
     min_remain = timer;
     secs_remain = 0;
     is_running = false;
@@ -84,6 +87,24 @@ function reset(){
     updateMessageNColor(0);
 }
 
+function resetToDefault(){
+    timer = 30;
+    hasCustomTimer = false;
+    resetAlreadyUsed = false;
+    btn_reset.setAttribute("disabled", true);
+    reset();
+}
+
+function handleReset(){
+    if (hasCustomTimer && !resetAlreadyUsed){
+        resetAlreadyUsed = true;
+        reset();
+    } else if (hasCustomTimer && resetAlreadyUsed){
+        resetToDefault();
+    } else {
+        reset();
+    }
+}
 
 function clocksTick() {
     if (!is_running) return;
@@ -147,14 +168,15 @@ let break_time = false;
 let timer = 30;
 let min_remain = timer;
 let secs_remain = 0;
+let hasCustomTimer = false;
+let resetAlreadyUsed = false;
 
 // start code
-btn_reset.setAttribute("disabled", true);
 reset();
 updateTimer();
 
 btn_control.addEventListener("click", handleClock);
-btn_reset.addEventListener("click", reset);
+btn_reset.addEventListener("click", handleReset);
 btn_change.addEventListener("click", switchControls);
 btn_cancel.addEventListener("click", switchControls);
 btn_apply.addEventListener("click", applyChanges)
